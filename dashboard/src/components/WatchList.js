@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import{watchlist} from '../data/data';
-import{Tooltip, Grow} from '@mui/material';
+import { Tooltip, Grow } from '@mui/material';
+import { BarChartOutlined, KeyboardArrowDown, KeyboardArrowUp, MoreHoriz } from '@mui/icons-material';
 const WatchList = () => {
   return (
     <div className="watchlist-container">
@@ -18,7 +19,7 @@ const WatchList = () => {
       <ul className="list">
         {watchlist.map((stock, index)=>{
           return(
-            <p>{stock.name}</p>
+            <WatchListItem stock={stock} index={index}/>
           )
         })}
       </ul>
@@ -27,3 +28,79 @@ const WatchList = () => {
 };
 
 export default WatchList;
+
+const WatchListItem = ({ stock }) => {
+  const [showWatchListActions, setShowWatchListActions] = useState(false);
+
+  const handleMouseEnter = (e) => {
+    setShowWatchListActions(true);
+  }
+
+  const handleMouseLeave = (e) => {
+    setShowWatchListActions(false);
+  }
+  return (
+    <li onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+      <div className="item">
+        <p className={stock.isDown ? "down" : "up"}>{stock.name}</p>
+        <div className="itemInfo">
+          <span className="percent">{stock.percent}</span>
+          {stock.isDown ? (<KeyboardArrowDown className="down" />) : (<KeyboardArrowUp className="up" />)};
+          <span className="price">{stock.price}</span>
+        </div>
+      </div>
+        {showWatchListActions && <WatchListAction uid={ stock.name} /> }
+    </li>
+  )
+}
+
+const WatchListAction = ({ uid }) => {
+  return (
+    <span className="actions">
+      <span>
+        <Tooltip
+          title="Buy(B)"
+          placement="top"
+          arrow
+          TransitionComponent={Grow}
+        >
+          <button className="buy">Buy</button>
+        </Tooltip>
+      </span>
+      <span>
+        <Tooltip
+          title="Sell(S)"
+          placement="top"
+          arrow
+          TransitionComponent={Grow}
+        >
+          <button className="sell ">Sell</button>
+        </Tooltip>
+      </span>
+      <span>
+        <Tooltip
+          title="Analytics(A)"
+          placement="top"
+          arrow
+          TransitionComponent={Grow}
+        >
+          <button className="action">
+            <BarChartOutlined className="icon"/>
+          </button>
+        </Tooltip>
+        <span>
+          <Tooltip
+            title="More"
+            placement="top"
+            arrow
+            TransitionComponent={Grow}
+          >
+            <button className="action">
+              <MoreHoriz className="icon" />
+            </button>
+          </Tooltip>
+        </span>
+      </span>
+    </span>
+  )
+}
